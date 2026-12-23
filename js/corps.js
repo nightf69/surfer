@@ -1,5 +1,6 @@
 // Du squelette aux commandes : pencher, se tasser, sauter, freiner. Aucune image ici, seulement des points.
-import { borne, doux } from './outils.js';
+// Ce module sert aussi au téléphone : il ne dépend de rien d'autre.
+const borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), doux = (a, b, x) => { const t = borne((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 /** Points envoyés par le téléphone : nez, oreilles, bras, mains, bassin, jambes. */
 export const UTILES = [0, 7, 8, 11, 12, 13, 14, 15, 16, 19, 20, 23, 24, 25, 26, 27, 28];

@@ -11,7 +11,7 @@ export class Skieur {
   constructor(jeu, o) { this.jeu = jeu; this.gl = new Glisse(jeu.monde); this.corps = new Surfeur(jeu.R, o); this.o = o; this.trace = new Trace(jeu.R, { n: o.joueur ? 900 : 320, creux: jeu.monde.libre ? 1 : 0 }); this.bras = [.95, .95]; this.cmd = { penche: 0, flex: .35, frein: 0, saut: 0, saisie: 0 }; this.goofy = !!o.goofy; this.joie = 0; this.elan = 0; this.portillon = 0; this.libreNeige = jeu.monde.libre ? 1 : .22; }
   /** Pose le corps d'après la glisse. k : fraction de pas restante, pour un mouvement continu. */
   montrer(dt, reste = 0) {
-    const s = this.gl, c = this.corps, p = c.pose, enfonce = this.jeu.monde.libre && !s.air ? .085 * (1 - doux(4, 17, s.v) * .55) : 0; av.set(Math.sin(s.cap), 0, -Math.cos(s.cap)); ha.copy(s.nl); av.addScaledVector(ha, -av.dot(ha)).normalize(); dr.crossVectors(av, ha); ar.copy(av).negate(); m4.makeBasis(dr, ha, ar); const q = c.g.quaternion.setFromRotationMatrix(m4);
+    const s = this.gl, c = this.corps, p = c.pose, enfonce = this.jeu.monde.libre && !s.air ? (.02 + .065 * doux(1, 6, s.v)) * (1 - doux(4, 17, s.v) * .55) : 0; av.set(Math.sin(s.cap), 0, -Math.cos(s.cap)); ha.copy(s.nl); av.addScaledVector(ha, -av.dot(ha)).normalize(); dr.crossVectors(av, ha); ar.copy(av).negate(); m4.makeBasis(dr, ha, ar); const q = c.g.quaternion.setFromRotationMatrix(m4);
     const vx = Math.sin(s.cap) * s.v + Math.cos(s.cap) * s.vl, vz = -Math.cos(s.cap) * s.v + Math.sin(s.cap) * s.vl; c.g.position.set(s.p.x + vx * reste, s.p.y + (s.air ? s.vy : s.vyS) * reste - enfonce + .012, s.p.z + vz * reste);
     const inc = s.incl * (s.air ? .35 : .86); q.multiply(qa.setFromAxisAngle(Z, -inc)); if (s.air) q.multiply(qb.setFromAxisAngle(Y, -s.vrille)); if (s.derape > .02 && !s.air) q.multiply(qb.setFromAxisAngle(Y, -(s.frein * 1.15 * (this.goofy ? -1 : 1) + borne(s.vl * .05, -.3, .3)))); // en travers au freinage
     if (s.chute > 0) { const t = s.tChute, r = s.roule; q.multiply(qa.setFromAxisAngle(X, Math.sin(Math.min(1, t * 2.2) * 1.57) * -1.35 * s.chute)).multiply(qb.setFromAxisAngle(Y, r * .55 * s.chute)); c.g.position.addScaledVector(s.n, .22 * s.chute + Math.abs(Math.sin(r * 1.1)) * .22 * borne(s.v / 8)); }
@@ -34,7 +34,7 @@ export class Libre {
   pas(dt) {
     const s = this.j.gl, c = this.j.cmd; if (this.phase === 'attente') return; this.t += this.fini ? 0 : dt; if (this.fini) { c.frein = 1; c.penche = 0; c.saut = 0; c.flex = .3; } s.pas(dt, c); c.saut = 0; if (this.tSerie > 0 && !s.air && (this.tSerie -= dt) <= 0) this.serie = 0;
     for (const e of s.ev) { this.ev.push(e); if (this.fini) continue;
-      if (e.t === 'pose') { if (e.demi % 2) this.j.goofy = !this.j.goofy; const tr = Math.abs(e.demi); if (e.air > .34 || tr) { this.sauts++; this.plusLong = Math.max(this.plusLong, e.long); this.plusHaut = Math.max(this.plusHaut, e.haut); const sai = e.saisie > .18, nom = [tr ? TOURS[Math.min(6, tr)] : '', sai ? 'indy' : '', !tr && !sai ? e.air > 1.1 ? 'Gros saut' : 'Saut' : ''].filter(Boolean).join(' '); this.gagne(nom, e.air * 110 + e.haut * 45 + tr * 160 + (sai ? 90 + Math.min(1.5, e.saisie) * 160 : 0), e.air > 1 || tr > 1); } }
+      if (e.t === 'pose') { if (e.demi % 2) this.j.goofy = !this.j.goofy; const tr = Math.abs(e.demi); if (e.air > .34 || tr) { this.sauts++; this.plusLong = Math.max(this.plusLong, e.long); this.plusHaut = Math.max(this.plusHaut, e.haut); const sai = e.saisie > .18, nom = [tr ? TOURS[Math.min(6, tr)] : '', sai ? 'indy' : '', !tr && !sai ? e.air > 1.1 ? 'Gros saut' : 'Saut' : ''].filter(Boolean).join(' '); this.gagne(nom[0].toUpperCase() + nom.slice(1), e.air * 110 + e.haut * 45 + tr * 160 + (sai ? 90 + Math.min(1.5, e.saisie) * 160 : 0), e.air > 1 || tr > 1); } }
       else if (e.t === 'chute') { this.chutes++; this.serie = 0; this.j.givre = 1; } else if (e.t === 'debout') this.j.givre = .55; else if (e.t === 'frole') { this.froles++; this.gagne('Sapin frôlé', mel(90, 40, borne(e.D / 2.3)), false); } }
     if (this.j.givre > 0) this.j.givre = Math.max(0, this.j.givre - dt * .03); // les grandes courbes rapportent aussi
     if (!s.air && !s.chute && Math.abs(s.incl) > .30 && s.v > 8) { const sg = Math.sign(s.incl); if (sg !== this.virage) { this.virage = sg; this.dVirage = 0; } const a = this.dVirage; this.dVirage += Math.abs(s.incl) * s.v * dt; if (a < 14 && this.dVirage >= 14) this.gagne('Grande courbe', 60, false); } else if (Math.abs(s.incl) < .12) this.virage = 0;
@@ -44,7 +44,8 @@ export class Libre {
 }
 
 export const RIVAUX = [['Mado', 1], ['Gaspard', 2], ['Lison', 3], ['Yvon', 4], ['Ingrid', 5], ['Tao', 2], ['Kenji', 3], ['Colette', 5], ['Bastien', 1], ['Freya', 4], ['Marius', 2], ['Zoé', 5]];
-export const NIVEAUX = { facile: { force: .905, aide: 1.7, suit: .55 }, normal: { force: .965, aide: 1.0, suit: .42 }, difficile: { force: 1.015, aide: .55, suit: .22 } };
+/** force : allure des adversaires (1 = trajectoire et position parfaites) ; ecart : différence d'un adversaire à l'autre ; monte : ce qu'ils gagnent à chaque manche ; suit : à quel point ils attendent ou rattrapent le joueur ; aide : la main qui ramène vers la piste. */
+export const NIVEAUX = { facile: { force: .895, ecart: .05, monte: .014, aide: 1.7, suit: .50 }, normal: { force: .945, ecart: .055, monte: .014, aide: 1.0, suit: .36 }, difficile: { force: .985, ecart: .05, monte: .014, aide: .55, suit: .20 } };
 export class Course {
   /** adversaires : [[nom, tenue, force]] ; vide pour le contre-la-montre. */
   constructor({ R, monde, poudre, goofy, niveau = 'normal', adversaires = [], tenue = 0, graine = 1 }) {

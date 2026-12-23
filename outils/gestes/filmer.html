@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><canvas id=c></canvas>
+<script>{ const f1 = new URL(new URLSearchParams(location.search).get('f1') || '../../../f1/', location.href).href, m = document.createElement('script'); m.type = 'importmap'; m.textContent = JSON.stringify({ imports: { three: f1 + 'vendor/three/three.module.js', 'three/addons/': f1 + 'vendor/three/addons/' } }); document.head.append(m); }</script>
+<script type=module>
+// Une personne virtuelle (empruntée au dépôt f1) se penche, se tasse, saute et lève les bras devant une caméra virtuelle ; MediaPipe la lit comme en vrai.
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search), F1 = q.get('f1') || '../../../f1/', nom = q.get('p') || 'archer', cv = document.getElementById('c'), W = 480, H = 360, D2 = Math.PI / 180;
+const { chargerModele, Perso, euler } = await import(new URL(F1 + 'js/perso.js', location.href)); const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.toneMapping = THREE.ACESFilmicToneMapping;
+const S = new THREE.Scene(); S.add(new THREE.HemisphereLight(0xffffff, 0x998877, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(1, 3, 3); S.add(d); const f = new Perso(await chargerModele(nom, {})); S.add(f.group); const V3 = THREE.Vector3;
+// P : la pose voulue. inc, degrés vers la droite de la personne ; tasse 0..1 ; saute, hauteur en m ; levee, bras 0..1 ; basse, main vers la planche ; tourne, la personne se met de profil.
+const P = { inc: 0, tasse: 0, saute: 0, levee: 0, basse: 0, ouvre: .35, tourne: 0, pieds: .24, mou: .06, bruit: 0 }; const H0 = f.H, HA = 1;
+function poser(dt, t) {
+  const p = f.pose, a = P.inc * D2, k = Math.min(.95, P.mou + P.tasse * .9), hb = H0 * (1 - .40 * k), tb = Math.sin(t * 1.7) * .008 * P.bruit, prof = Math.abs(P.tourne) > .8; // de face on se penche de côté ; de profil, vers l'avant ou l'arrière
+  const s = prof ? Math.sign(P.tourne) : 1, ab = a * .72, at = a * 1.15, av = .16 * k + .02; f.group.rotation.y = P.tourne; f.group.position.y = P.saute;
+  if (!prof) { p.hips.set(-Math.sin(ab) * hb + tb, Math.cos(ab) * hb, -.10 * k); p.hipsQ.copy(euler(av * .8, 0, ab * .9)); p.chestQ.copy(euler(av * 1.6, 0, at)); } else { const z = -s * Math.sin(ab) * hb; p.hips.set(tb, Math.cos(ab) * hb, -.10 * k + z); p.hipsQ.copy(euler(av * .8 - s * ab * .9, 0, 0)); p.chestQ.copy(euler(av * 1.6 - s * at, 0, 0)); }
+  p.headQ.copy(euler(.02, prof ? -s * 1.05 : 0, prof ? 0 : a * .35)); for (const c of ['L', 'R']) { const g = c === 'L' ? 1 : -1; p.foot[c].set(g * P.pieds, f.leg[c].ankle, 0); p.footQ?.[c]?.copy(euler(0, g * .2, 0)); p.footYaw && (p.footYaw[c] = g * .2); p.heel[c] = 0; p.knee[c].set(g * .45, 0, 1); p.poing[c] = .35;
+    const A = f.arm[c], e = f.b['upperarm01.' + c].p, o = P.ouvre + (P.levee > 0 ? (2.85 - P.ouvre) * P.levee : 0), bas = P.basse && c === 'R' ? P.basse : 0, u = new V3(g * Math.sin(o), -Math.cos(o), .10 + .25 * (1 - P.levee)).normalize(), w = new V3(g * Math.sin(o - .15), -Math.cos(o - .15), .30 * (1 - P.levee) + .05).normalize(), m = e.clone().addScaledVector(u, A.L1).addScaledVector(w, A.L2); if (bas) m.lerp(new V3(g * .20, f.leg[c].ankle + .30, .22), bas); p.hand[c].copy(m); p.pole[c].set(g * .5, -.2, -.6); }
+  f.solve(dt);
+}
+const w = new Worker('../../js/pose-travail.js'); let rep; w.onmessage = e => rep && rep(e.data); const att = () => new Promise(k => rep = k), UT = [0, 7, 8, 11, 12, 13, 14, 15, 16, 19, 20, 23, 24, 25, 26, 27, 28];
+window.poser = poser; window.P = P; window.voir = (D = 2.6, h = 1) => { const c = new THREE.PerspectiveCamera(48, W / H, .1, 50); c.position.set(0, h, D); c.lookAt(0, .9, 0); S.background = new THREE.Color(.5, .5, .55); R.render(S, c); };
+window.filmer = async (ms, modele, profils) => {
+  let r = att(); w.postMessage({ type: 'init', essais: [['CPU', modele]] }); r = await r; if (r.type !== 'pret') throw new Error(r.err); const fin = performance.now() + ms, U = (a, b) => a + Math.random() * (b - a), out = [], lisse = x => x * x * (3 - 2 * x); let T = 0, n = 0;
+  while (performance.now() < fin) {
+    const coupe = Math.random() < .3, cam = new THREE.PerspectiveCamera(U(44, 56), W / H, .1, 50), D = coupe ? U(1.5, 1.8) : U(2.5, 3.3), az = U(-.18, .18), h = coupe ? U(1, 1.4) : U(.6, 1.35), fps = U(14, 25), cote = profils && Math.random() < .5 ? (Math.random() < .5 ? 1 : -1) : 0; cam.position.set(Math.sin(az) * D, h, Math.cos(az) * D); cam.lookAt(U(-.08, .08), coupe ? U(1.15, 1.25) : U(.86, .98), 0); S.background = new THREE.Color().setHSL(Math.random(), U(0, .3), U(.2, .7));
+    Object.assign(P, { inc: 0, tasse: 0, saute: 0, levee: 0, basse: 0, ouvre: U(.2, .7), tourne: cote * U(1.15, 1.5), pieds: U(.17, .28), mou: U(.02, .14), bruit: 1 }); const s = n++; let droit = 0;
+    const run = async (dur, lab, g) => { const k = Math.max(1, Math.round(dur * fps)); for (let i = 0; i < k && performance.now() < fin; i++) { g && g((i + 1) / k); T += 1 / fps; poser(1 / fps, T); R.render(S, cam); const bm = await createImageBitmap(cv), a = att(); w.postMessage({ type: 'image', image: bm, t: Math.round(T * 1000) }, [bm]); const m = await a;
+      out.push({ S: s, t: +T.toFixed(4), asp: W / H, lab, prof: cote, coupe: +coupe, inc: +P.inc.toFixed(2), tasse: +P.tasse.toFixed(3), droit, lm: m.lm && UT.map(i => [m.lm[i].x, m.lm[i].y, m.lm[i].visibility].map(z => +z.toFixed(4))) }); } };
+    const vers = async (k, but, dur, lab) => { const a = P[k]; await run(dur, lab, u => P[k] = a + (but - a) * lisse(u)); };
+    T += 1; await run(1.2, 'repos'); droit = 1; const suite = [0, 1, 2, 3, 4, 5, 6].sort(() => Math.random() - .5);
+    for (const x of suite) {
+      if (x === 0) { await run(1.2, 'repos'); }
+      if (x === 1) for (const g of Math.random() < .5 ? [1, -1] : [-1, 1]) { const a = g * U(9, 17); await vers('inc', a, U(.22, .45), 'va'); await run(.7, 'penche'); await vers('inc', 0, U(.22, .45), 'revient'); await run(.4, 'repos'); }
+      if (x === 2) { const a = U(9, 15), f0 = U(.35, .6); let ph = 0; await run(4, 'slalom', () => { ph += f0 / fps; P.inc = a * Math.sin(ph * 6.283); }); await vers('inc', 0, .25, 'revient'); await run(.3, 'repos'); }
+      if (x === 3) { await vers('tasse', U(.6, 1), U(.3, .6), 'descend'); await run(1, 'bas'); await vers('tasse', 0, U(.7, 1.1), 'monte'); await run(.5, 'repos'); }
+      if (x === 4) for (let i = 0; i < 2; i++) { await vers('tasse', U(.55, .95), U(.28, .5), 'descend'); await run(U(.15, .7), 'bas'); const e = Math.random() < .4 ? U(.06, .14) : 0; await vers('tasse', 0, U(.14, .24), 'detente'); if (e) await run(2 * Math.sqrt(2 * e / 9.81), 'vol', u => P.saute = 4 * e * u * (1 - u)); P.saute = 0; await run(U(.5, .8), 'apres'); }
+      if (x === 5) { await vers('levee', 1, U(.3, .5), 'leve'); await run(.9, 'bras'); await vers('levee', 0, U(.3, .5), 'baisse'); await run(.4, 'repos'); }
+      if (x === 6) { const a = (Math.random() < .5 ? 1 : -1) * U(8, 14); await vers('tasse', U(.4, .7), .35, 'descend'); await vers('inc', a, .3, 'va'); await run(.6, 'penchebas'); await vers('basse', 1, .3, 'vamain'); await run(.6, 'main'); await vers('basse', 0, .3, 'revient'); await vers('inc', 0, .3, 'revient'); await vers('tasse', 0, .8, 'monte'); }
+    }
+  } return JSON.stringify(out);
+};
+window.pret = 1;
+</script>
