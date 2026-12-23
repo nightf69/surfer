@@ -36,7 +36,7 @@ fieldset{border:0;padding:0;min-width:0}legend{font-size:15px;color:var(--encre2
 #fin .boutons{max-width:400px}
 
 /* Le salon d'une partie en ligne */
-#salon .versant{gap:15px}#salon .gros{margin-top:.2em;font-size:clamp(36px,min(4.3vw,8vh),68px);white-space:nowrap}#salon .versant>p{max-width:23em}#salon .boutons,#salon .versant>button.grand{max-width:430px}#salon .versant>button.lien{align-self:flex-start}
+#salon .versant{gap:15px}#salon .versant>*{flex-shrink:0}#salon .gros{margin-top:.2em;font-size:clamp(36px,min(4.3vw,8vh),68px);white-space:nowrap}#salon .versant>p{max-width:23em}#salon .boutons,#salon .versant>button.grand{max-width:430px}#salon .versant>button.lien{align-self:flex-start}
 .champ{display:block;font-size:15px;color:var(--encre2);max-width:430px}.champ input{display:block;width:100%;margin-top:5px;height:52px;padding:0 14px;font:600 20px/1.1 Familjen,system-ui,sans-serif;color:var(--encre);background:#fff;border:2px solid var(--encre);border-radius:0}.champ input:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}.champ .code{font:400 22px/1 "Bowlby One",Impact,sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .ou{display:flex;gap:8px;align-items:flex-end;max-width:430px}.ou .champ{flex:1;min-width:0}.ou button{height:52px;padding:0 22px}.paire{display:flex;flex-wrap:wrap;gap:11px 24px}button:disabled{opacity:.45;cursor:default}
 #sl-code{font-size:clamp(46px,min(5.4vw,9vh),76px);letter-spacing:.06em}#sl-liste{max-width:430px}#sl-liste li{padding:7px 14px 7px 0}#sl-liste li b{border-left:8px solid transparent;padding-left:10px}#sl-liste .e{font-size:15px;color:var(--encre2);text-align:right}#sl-liste .moi .e{color:var(--encre)}#sl-liste .vide{color:var(--encre2)}#sl-etat{font-weight:600;min-height:2.9em}
