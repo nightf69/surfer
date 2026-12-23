@@ -1,0 +1,67 @@
+/* Neige, encre et orange de balise. Tout penche dans le sens de la pente. */
+@font-face{font-family:"Bowlby One";font-weight:400;font-display:swap;src:url(polices/bowlby-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Familjen;font-weight:400;font-display:swap;src:url(polices/familjen-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Familjen;font-weight:600;font-display:swap;src:url(polices/familjen-grotesk-latin-600-normal.woff2) format("woff2")}
+:root{--encre:#0d1b2a;--encre2:#3d4f63;--neige:#f4f8fb;--ombre:#dbe6ef;--orange:#ff6a13;--brule:#c94800;--bleu:#1668e3;--rouge:#e2231a;--jaune:#ffd400;--pente:7deg}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--ombre);color:var(--encre);font:400 18px/1.45 Familjen,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#video{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+.ecran{position:fixed;inset:0;display:none}
+[data-ecran=chargement] #chargement,[data-ecran=titre] #titre,[data-ecran=regles] #regles,[data-ecran=telephone] #telephone,[data-ecran=calibrage] #calibrage,[data-ecran=jeu] #hud,[data-ecran=pause] #hud,[data-ecran=pause] #pause,[data-ecran=fin] #fin,[data-ecran=erreur] #erreur{display:flex}
+h2,.logo,.gros{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:.98;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,44px)}h3{font-size:19px;font-weight:600;margin-top:4px}
+.logo{font-size:clamp(46px,7.2vw,104px);transform:rotate(var(--pente));transform-origin:0 100%;color:var(--encre);line-height:.9}
+.barre{height:10px;background:#0d1b2a22;transform:skewX(-24deg);overflow:hidden}.barre i{display:block;height:100%;background:var(--orange);transform:scaleX(0);transform-origin:0 50%;transition:transform .16s linear}
+.note{font-size:15px;color:var(--encre2)}.note.alarme{color:#8c1d10;font-weight:600}
+button{font:600 18px/1.1 Familjen,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.grand,button.second{padding:17px 24px;background:var(--orange);color:var(--encre);text-align:left;transition:background .15s,transform .15s}
+button.grand:hover{background:#ff8238;transform:translate(3px,1px)}button.second{background:var(--encre);color:var(--neige)}button.second:hover{background:#1d3550}
+button.lien{padding:8px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--orange)}
+button:focus-visible,input:focus-visible+span,kbd:focus-visible{outline:3px solid var(--bleu);outline-offset:3px}
+.boutons{display:flex;flex-direction:column;gap:10px;align-items:stretch}.rang{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 24px;align-items:center}
+fieldset{border:0;padding:0;min-width:0}legend{font-size:15px;color:var(--encre2);margin-bottom:5px;padding:0}
+.choix{display:flex;flex-wrap:wrap;gap:0}.choix label{cursor:pointer}.choix input{position:absolute;opacity:0;pointer-events:none}.choix span{display:block;padding:9px 15px;font-weight:600;font-size:17px;background:#0d1b2a12;transition:background .12s}.choix label+label span{margin-left:2px}.choix span:hover{background:#0d1b2a24}.choix input:checked+span{background:var(--encre);color:var(--neige)}
+
+#chargement{flex-direction:column;justify-content:center;align-items:flex-start;gap:34px;padding:0 max(7vw,24px);background:var(--neige)}#chargement .barre{width:min(420px,80vw)}#chargement .logo{margin-bottom:5vw}
+
+/* Le panneau d'accueil a le profil d'une pente : son bord descend vers la droite. */
+.versant{position:relative;display:flex;flex-direction:column;gap:17px;width:min(640px,56vw);height:100%;padding:max(3.2vh,22px) 120px max(3vh,20px) max(4.4vw,26px);overflow:auto;background:linear-gradient(100deg,var(--neige) 0 72%,#e8f0f6 100%);clip-path:polygon(0 0,74% 0,100% 100%,0 100%)}
+.versant::-webkit-scrollbar{display:none}.versant{scrollbar-width:none}
+#titre .logo{margin:0 0 clamp(34px,6.6vh,74px);font-size:clamp(42px,min(6.1vw,11vh),92px);white-space:nowrap}.versant .intro{font-size:19px;max-width:25em}
+#titre fieldset{max-width:430px}#titre .boutons{max-width:400px;margin-top:auto}.versant .note{max-width:26em}
+#fin .versant{justify-content:center;gap:18px}.gros{font-size:clamp(40px,min(5.6vw,10vh),84px);transform:rotate(calc(var(--pente)*.6));transform-origin:0 100%;margin-bottom:.35em}
+.etape{font-weight:600;color:var(--brule)}
+#f-stats{display:grid;grid-template-columns:auto auto;gap:3px 26px;justify-content:start}#f-stats .n{font-weight:600;font-variant-numeric:tabular-nums}
+#f-ordre{list-style:none;padding:0;display:grid;gap:4px;max-width:400px}#f-ordre li{display:grid;grid-template-columns:2.2em 1fr auto;padding:8px 14px 8px 10px;background:#0d1b2a10;align-items:baseline}#f-ordre li b{font:400 20px "Bowlby One"}#f-ordre li.moi{background:var(--jaune)}#f-ordre .t{font-variant-numeric:tabular-nums;font-weight:600}
+#fin .boutons{max-width:400px}
+
+.voile{align-items:center;justify-content:center;background:#0d1b2a8c;padding:20px;z-index:4}
+.panneau{background:var(--neige);padding:clamp(22px,3vw,40px);max-width:680px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;clip-path:polygon(0 0,100% 18px,100% 100%,0 100%)}
+.panneau.duo{flex-direction:row;gap:40px;align-items:center;max-width:820px}.panneau.duo>div{display:flex;flex-direction:column;gap:14px;align-items:flex-start}.qr{width:260px;flex:none}.qr svg{width:100%;height:auto;display:block}.code b{font:400 34px/1 "Bowlby One";letter-spacing:.08em;margin-left:8px}.etat{color:var(--brule);font-weight:600}
+.touches{display:grid;grid-template-columns:1fr 1fr;gap:9px 22px}kbd{font:600 15px/1 Familjen;display:inline-block;min-width:26px;text-align:center;padding:6px 7px;margin-right:5px;background:var(--encre);color:var(--neige)}
+
+#calibrage{align-items:stretch;justify-content:space-between}.cal-texte{width:min(500px,42vw);background:var(--neige);padding:max(5vh,30px) 92px 30px max(4vw,26px);display:flex;flex-direction:column;justify-content:center;gap:16px;clip-path:polygon(0 0,80% 0,100% 100%,0 100%)}.cal-texte h2{font-size:clamp(30px,3.7vw,54px);min-height:2.1em;display:flex;align-items:flex-end}.cal-texte #cal-aide{min-height:6.2em;font-size:19px}
+.pastilles{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--encre2)}.pastilles .fait{text-decoration:line-through}.pastilles .ici{color:var(--encre);font-weight:600;box-shadow:0 3px 0 var(--orange)}
+.cal-cam{position:absolute;right:max(24px,2.4vw);bottom:max(24px,3vh);width:min(29vw,400px)}.cal-cam canvas{width:100%;display:block;background:var(--encre)}.cal-cam .note{background:var(--encre);color:var(--neige);padding:5px 10px;font-size:14px}
+
+/* Pendant la descente : des dossards et des plaques, lisibles sur la neige */
+#hud{pointer-events:none;color:var(--neige)}#hud b{font:400 34px/1 "Bowlby One",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.plaque{background:var(--encre);padding:9px 16px 10px;display:flex;align-items:baseline;gap:9px;transform:skewX(-9deg)}.plaque>*{transform:skewX(9deg)}.plaque small{font-size:16px;font-weight:600;color:#b9cad9}.plaque small:empty{display:none}.plaque.orange{background:var(--orange);color:var(--encre)}
+#h-haut{position:absolute;left:max(22px,env(safe-area-inset-left));top:20px;display:flex;align-items:stretch;gap:8px}.dossard{background:var(--jaune);color:var(--encre);padding:6px 14px 8px;text-align:center;min-width:92px}#hud .dossard b{font-size:58px;line-height:.92;display:block}.dossard sup{font-size:.42em;vertical-align:1.05em}.dossard small{font-weight:600;font-size:15px}
+#h-haut .plaque{align-items:center}#h-haut .plaque b{font-size:38px;min-width:1.2em}#h-serie{opacity:0;transition:opacity .2s}#h-serie.va{opacity:1}#h-serie b{font-size:28px!important;min-width:0!important}
+#h-tour{position:absolute;left:24px;top:118px;font-weight:600;color:var(--encre)}
+#h-vite{position:absolute;right:26px;bottom:24px;min-width:148px;justify-content:flex-end}#h-vite b{font-size:46px}
+#h-trace{position:absolute;right:26px;top:86px;width:60px;height:min(48vh,400px)}#h-trace svg{width:100%;height:100%;overflow:visible}#h-trace path{stroke:var(--encre);stroke-width:4;fill:none;vector-effect:non-scaling-stroke;opacity:.8}#h-trace i{position:absolute;width:13px;height:13px;border-radius:50%;margin:-6px 0 0 -6px;background:var(--bleu);border:2px solid var(--neige)}#h-trace .jalon{width:34px;height:34px;margin:-17px 0 0 -17px;background:var(--orange);border:3px solid var(--encre);display:grid;place-items:center;color:var(--encre);z-index:2}#h-trace .jalon b{font-size:15px}
+#h-carre{position:absolute;left:50%;bottom:30px;width:170px;height:30px;margin-left:-85px;display:none}.filme #h-carre{display:block}#h-carre::before{content:"";position:absolute;left:50%;top:-4px;width:3px;height:38px;margin-left:-1.5px;background:var(--encre);opacity:.55}#h-carre i{position:absolute;left:0;top:9px;width:170px;height:12px;border-radius:6px;background:var(--orange);border:2px solid var(--encre)}
+#mot{position:absolute;left:0;right:0;top:19%;text-align:center;opacity:0;font:400 clamp(26px,3.4vw,44px)/1.05 "Bowlby One";color:var(--encre);text-shadow:0 0 14px #fff,0 0 5px #fff}#mot small{display:block;color:var(--brule);font-size:.72em}#mot.va{animation:mot 1.5s both}@keyframes mot{0%{opacity:0;transform:translateY(14px) scale(.9)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+#grand{position:absolute;left:0;right:0;top:31%;text-align:center;opacity:0;font:400 clamp(44px,8vw,110px)/.95 "Bowlby One";color:var(--encre);text-shadow:0 0 22px #fff,0 0 7px #fff}#grand small{display:block;font:600 clamp(18px,1.9vw,26px)/1.3 Familjen;margin-top:8px}#grand.va{animation:grand var(--d,1.5s) both}@keyframes grand{0%{opacity:0;transform:scale(1.16)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#feux{position:absolute;left:50%;top:22px;transform:translateX(-50%) skewX(-9deg);display:none;gap:8px;background:var(--encre);padding:12px 16px}#feux.va{display:flex}#feux i{width:34px;height:34px;border-radius:50%;background:#2b3d51}#feux i.on{background:var(--rouge)}#feux.go i{background:#2fd16b}
+#lieu{position:absolute;left:50%;top:17%;transform:translate(-50%,-14px);max-width:min(620px,70vw);text-align:center;background:var(--encre);padding:16px 26px;opacity:0;transition:opacity .3s,transform .3s}#lieu.va{opacity:1;transform:translate(-50%,0)}#lieu p{font-size:18px;margin-top:6px}#lieu p:empty{display:none}
+#pip{position:absolute;left:22px;bottom:22px;width:min(17vw,216px);display:none;background:var(--encre)}.filme #pip{display:block}
+#h-alerte{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);background:var(--rouge);color:#fff;font-weight:600;padding:9px 18px}#h-alerte:empty{display:none}
+#coins{position:fixed;right:22px;top:20px;display:flex;gap:6px;z-index:5}#coins button{width:46px;height:46px;background:var(--encre);color:var(--neige);display:grid;place-items:center}#coins button:hover{background:#1d3550}#coins svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#b-muet .croix,#b-muet.non .ondes{display:none}#b-muet.non .croix{display:block}#b-pause{display:none!important}[data-ecran=jeu] #b-pause{display:grid!important}[data-ecran=chargement] #coins{display:none}
+[data-ecran=jeu]:not(.souris){cursor:none}[data-ecran=jeu] #coins{opacity:.0;transition:opacity .25s}[data-ecran=jeu].souris #coins,[data-ecran=jeu] #coins:focus-within{opacity:1}
+
+@media (max-width:900px){.versant{width:min(100%,560px);clip-path:none;padding-right:26px;background:#f4f8fbeb}.logo{white-space:normal}.panneau.duo{flex-direction:column-reverse}.qr{width:200px}.touches{grid-template-columns:1fr}.cal-texte{width:100%;clip-path:none;justify-content:flex-start;background:linear-gradient(var(--neige) 58%,#f4f8fb00);padding-right:26px;height:auto}.cal-texte h2{min-height:0}.cal-texte #cal-aide{min-height:0}.cal-cam{width:44vw}#h-trace{height:34vh}#hud .dossard b{font-size:44px}#h-haut .plaque b{font-size:28px}}
+@media (max-height:760px){.versant{gap:11px}#titre .logo{margin-bottom:38px;font-size:clamp(36px,9.4vh,66px)}button.grand,button.second{padding:13px 20px}.choix span{padding:7px 13px}.versant .intro{font-size:17px}}
+@media (prefers-reduced-motion:reduce){#mot.va,#grand.va{animation-timing-function:step-end}}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dré dans l'pentu : du snowboard avec tout ton corps</title>
+<meta name="description" content="Un jeu de snowboard en 3D dans le navigateur. La caméra lit la position de ton corps : tu te penches pour tourner, tu plies les genoux pour accélérer, tu te détends pour sauter.">
+<meta name="theme-color" content="#f4f8fb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230d1b2a'/><path d='M0 9 32 27v5H0z' fill='%23f4f8fb'/><circle cx='17' cy='11' r='7' fill='%23ff6a13'/><path d='m6 9 22 12.4' stroke='%230d1b2a' stroke-width='3' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="vendor/three/three.module.js">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body data-ecran="chargement">
+<canvas id="scene" aria-label="Le jeu en 3D"></canvas>
+
+<section id="chargement" class="ecran">
+  <p class="logo">Dré dans<br>l'pentu</p>
+  <div class="barre" role="progressbar" aria-label="Chargement"><i id="ch-barre"></i></div>
+  <p id="ch-texte">Chargement</p>
+</section>
+
+<section id="titre" class="ecran">
+  <div class="versant">
+    <h1 class="logo">Dré dans<br>l'pentu</h1>
+    <p class="intro">Du snowboard avec tout ton corps. Penche-toi pour tourner, plie les genoux pour filer, détends-toi pour sauter.</p>
+    <fieldset class="choix" id="c-piste"><legend>Descente</legend>
+      <label><input type="radio" name="piste" value="poudreuse" checked><span>Poudreuse</span></label>
+      <label><input type="radio" name="piste" value="course"><span>Border cross</span></label>
+    </fieldset>
+    <fieldset class="choix" id="c-epreuve" hidden><legend>Épreuve</legend>
+      <label><input type="radio" name="epreuve" value="jeux" checked><span>Les Jeux</span></label>
+      <label><input type="radio" name="epreuve" value="chrono"><span>Contre la montre</span></label>
+    </fieldset>
+    <fieldset class="choix" id="c-niveau"><legend>Difficulté</legend>
+      <label><input type="radio" name="niveau" value="facile"><span>Facile</span></label>
+      <label><input type="radio" name="niveau" value="normal" checked><span>Normal</span></label>
+      <label><input type="radio" name="niveau" value="difficile"><span>Difficile</span></label>
+    </fieldset>
+    <fieldset class="choix"><legend>Pied avant</legend>
+      <label><input type="radio" name="pied" value="gauche" checked><span>Gauche</span></label>
+      <label><input type="radio" name="pied" value="droit"><span>Droit</span></label>
+    </fieldset>
+    <div class="boutons">
+      <button class="grand" id="b-pc">Jouer avec la caméra du PC</button>
+      <button class="grand second" id="b-tel">Jouer avec le téléphone</button>
+      <div class="rang"><button class="lien" id="b-clavier">Jouer au clavier</button><button class="lien" id="b-regles">Comment on joue</button></div>
+    </div>
+    <p class="note alarme" id="carte" hidden>Ton navigateur calcule la 3D sans la carte graphique, le jeu va ramer. Dans Chrome ou Edge : Paramètres, Système, active « accélération graphique », puis relance le navigateur.</p>
+    <p class="note" id="n-camera">L'image de la caméra reste sur l'appareil qui filme. Rien n'est enregistré.</p>
+  </div>
+</section>
+
+<section id="regles" class="ecran voile">
+  <div class="panneau">
+    <h2>Comment on joue</h2>
+    <p>Mets-toi à deux ou trois mètres de la caméra, visible de la tête aux pieds, avec la lumière devant toi. Tiens-toi face à l'écran, ou de profil comme sur une vraie planche : les deux marchent.</p>
+    <p>Pour tourner, laisse tout ton corps partir sur le côté. Pour aller vite, plie les genoux. Pour sauter, tasse-toi puis détends-toi d'un coup en haut d'une bosse. Pour ralentir, lève les deux bras au-dessus de la tête.</p>
+    <h3>En poudreuse</h3>
+    <p>Tu descends où tu veux entre les sapins. Les sauts, les tours en l'air, les longues courbes et les arbres frôlés rapportent des points, et leur valeur monte tant que tu les enchaînes. En l'air, penche-toi pour tourner sur toi-même ; descends une main vers tes genoux pour attraper la planche.</p>
+    <h3>En border cross</h3>
+    <p>Quatre au départ. Tasse-toi, attends que le volet tombe, détends-toi : une bonne réaction te lance plus vite. Passe du bon côté des balises. En manquer une te freine. Derrière un adversaire, l'air te retient moins. Les deux premiers passent au tour suivant.</p>
+    <h3>Au clavier</h3>
+    <div class="touches">
+      <span><kbd>←</kbd><kbd>→</kbd> se pencher, tourner en l'air</span>
+      <span><kbd>↑</kbd> se tasser</span>
+      <span><kbd>Espace</kbd> maintenir puis relâcher : sauter</span>
+      <span><kbd>↓</kbd> freiner</span>
+      <span><kbd>X</kbd> attraper la planche en l'air</span>
+      <span><kbd>Échap</kbd> pause</span>
+      <span><kbd>M</kbd> son</span>
+    </div>
+    <button class="grand" data-retour>Compris</button>
+  </div>
+</section>
+
+<section id="telephone" class="ecran voile">
+  <div class="panneau duo">
+    <div><h2>Relie ton téléphone</h2>
+      <p>Scanne ce code avec l'appareil photo, puis pose le téléphone face à toi, debout, à hauteur de hanches.</p>
+      <p class="code">Code <b id="tel-code">·····</b></p>
+      <p id="tel-etat" class="etat" role="status">Ouverture de la liaison</p>
+      <button class="lien" data-retour>Retour</button></div>
+    <div id="tel-qr" class="qr" aria-label="Code à scanner"></div>
+  </div>
+</section>
+
+<section id="calibrage" class="ecran">
+  <div class="cal-texte"><p id="cal-etape" class="etape"></p><h2 id="cal-titre" aria-live="polite">Place-toi devant la caméra</h2><p id="cal-aide"></p><div class="barre"><i id="cal-barre"></i></div><div id="cal-pas" class="pastilles"></div>
+    <div class="boutons rang"><button class="second" id="cal-passer" hidden>Partir tout de suite</button><button class="lien" id="cal-camera" hidden>Changer de caméra</button><button class="lien" data-retour>Retour</button></div></div>
+  <div class="cal-cam"><canvas id="cal-vue" width="640" height="480"></canvas><p id="cal-info" class="note"></p></div>
+</section>
+
+<section id="hud" class="ecran" aria-hidden="true">
+  <div id="h-haut"><div id="h-rang" class="dossard" hidden><b id="r-n">1</b><small id="r-sur">sur 4</small></div><div class="plaque"><b id="h-gros">0</b><small id="h-petit"></small></div><div id="h-serie" class="plaque orange"><b id="s-n">×1</b></div></div>
+  <div id="h-tour"></div>
+  <div id="h-trace"><svg viewBox="0 0 60 400" preserveAspectRatio="none"><path d="M14 6 46 394"/></svg><i class="jalon" id="t-moi"><b id="t-n">9</b></i></div>
+  <div id="h-vite" class="plaque"><b id="v-n">0</b><small>km/h</small></div>
+  <div id="h-carre"><i></i></div>
+  <div id="mot"></div>
+  <div id="grand"></div>
+  <div id="feux"><i></i><i></i><i></i><i></i></div>
+  <div id="lieu"><b id="l-nom"></b><p id="l-aide"></p></div>
+  <canvas id="pip" width="288" height="216"></canvas>
+  <p id="h-alerte"></p>
+</section>
+
+<section id="pause" class="ecran voile">
+  <div class="panneau">
+    <h2>Pause</h2>
+    <div class="boutons"><button class="grand" id="b-reprendre">Reprendre</button><button class="grand second" id="b-recommencer">Recommencer la descente</button>
+      <div class="rang"><button class="lien" id="b-son">Couper le son</button><button class="lien" id="b-musique">Couper la musique</button><button class="lien" data-accueil>Retour à l'accueil</button></div></div>
+    <fieldset class="choix"><legend>Image</legend>
+      <label><input type="radio" name="image" value="auto"><span>Automatique</span></label>
+      <label><input type="radio" name="image" value="legere"><span>Légère</span></label>
+      <label><input type="radio" name="image" value="basse"><span>Simple</span></label>
+      <label><input type="radio" name="image" value="moyenne"><span>Belle</span></label>
+      <label><input type="radio" name="image" value="haute"><span>Maximale</span></label>
+    </fieldset>
+    <p class="note" id="mesures"></p>
+  </div>
+</section>
+
+<section id="fin" class="ecran">
+  <div class="versant">
+    <p class="etape" id="f-quand"></p>
+    <h2 class="gros" id="f-titre"></h2>
+    <p id="f-texte"></p>
+    <ol id="f-ordre" hidden></ol>
+    <div id="f-stats"></div>
+    <div class="boutons"><button class="grand" id="b-suite">Repartir</button><button class="grand second" id="b-autre" hidden>Changer de montagne</button><div class="rang"><button class="lien" data-accueil>Retour à l'accueil</button></div></div>
+    <p class="note" id="f-bras"></p>
+  </div>
+</section>
+
+<section id="erreur" class="ecran voile">
+  <div class="panneau"><h2 id="e-titre"></h2><p id="e-texte"></p>
+    <div class="boutons"><button class="grand" id="e-encore">Réessayer</button><div class="rang"><button class="lien" data-accueil>Retour à l'accueil</button></div></div></div>
+</section>
+
+<nav id="coins" aria-label="Commandes">
+  <button id="b-pause" title="Pause (Échap)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="b-muet" title="Couper le son (M)" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/><path class="croix" d="m16 9 5 6M21 9l-5 6"/></svg></button>
+  <button id="b-plein" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+<video id="video" playsinline muted aria-hidden="true"></video>
+<script src="vendor/peerjs.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
