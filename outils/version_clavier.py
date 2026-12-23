@@ -15,7 +15,7 @@ def change(motif, par):
     global s
     s, n = re.subn(motif, par, s, flags=re.S)
     if n != 1: sys.exit('Motif trouvé %d fois : %s' % (n, motif))
-change(r'<title>.*?</title>', "<title>Dré dans l'pentu, version clavier</title>")
+change(r'<title>.*?</title>', "<title>Dré dans l'pentu, version clavier</title>\n<meta name=\"claude:search\" content=\"Jeu de snowboard en 3D au clavier, dans la neige. On descend en poudreuse entre les sapins, ou on court un border cross à quatre avec bosses, virages relevés et balises. Flèches pour tourner et se tasser, Espace pour sauter. Autres noms : jeu de surf des neiges, jeu de ski, snowboard cross.\">")
 change(r'\n<script src="vendor/peerjs.*?</script>', ''); change(r'<body data-ecran', '<body data-clavier data-ecran')
 change(r'<p class="intro">.*?</p>', '<p class="intro">Du snowboard en poudreuse ou en border cross. Tourne, file accroupi, saute.</p>')
 change(r'\n\s*<button class="grand" id="b-pc">.*?</button>\n\s*<button class="grand second" id="b-tel">.*?</button>\n\s*<div class="rang"><button class="lien" id="b-clavier">.*?</button>', '\n      <button class="grand" id="b-clavier">Jouer au clavier</button>\n      <div class="rang">')
