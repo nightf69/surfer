@@ -35,11 +35,16 @@ export class Corps {
   }
   lireBras(lm, asp, v, ep, ha, S, dt) {
     const an = (e, c, m) => { const q = v(m) > .35 ? m : v(c) > .35 ? c : null; if (q === null) return null; return Math.atan2(Math.abs((lm[q].x - lm[e].x) * asp), lm[q].y - lm[e].y); }, r = 1 - Math.exp(-dt * 16); [[11, 13, 15], [12, 14, 16]].forEach((a, i) => { const x = an(...a); if (x !== null) this.bras[i] += (x - this.bras[i]) * r; });
-    const nez = lm[0].y + S * .03, lev = (e, c, m) => v(m) > .12 && lm[m].y < nez && lm[c].y < lm[e].y - S * .06, g = lev(11, 13, 15), d = lev(12, 14, 16), cache = this.profil > .5 && (g ? v(14) < .5 : d ? v(13) < .5 : false), deux = (g && d) || ((g || d) && cache); // de profil, le bras du fond est souvent masqué
+    const nez = lm[0].y - S * .10, lev = (e, c, m) => v(m) > .12 && lm[m].y < nez && lm[c].y < lm[e].y - S * .06, g = lev(11, 13, 15), d = lev(12, 14, 16), cache = this.profil > .5 && (g ? v(14) < .5 : d ? v(13) < .5 : false), deux = (g && d) || ((g || d) && cache) || this.mainsHorsCadre(lm, asp, ep, S); // de profil, le bras du fond est souvent masqué
     this.tBras = deux ? this.tBras + dt : Math.max(0, this.tBras - dt * 3); this.frein += ((this.tBras > .10 ? 1 : 0) - this.frein) * (1 - Math.exp(-dt * 9)); if (this.tBras > .45 && !this.brasDit) { this.brasDit = true; this.evt('bras'); } if (this.tBras < .02) this.brasDit = false;
     // main basse : plus bas que là où pendent les mains de cette personne, debout
     const chute = i => v(i) > .3 ? (lm[i].y - ha.y) / S : -9, m = Math.max(chute(15), chute(16)); if (!this.neutre && m > -9) { this.mains.push(m); if (this.mains.length > 20) this.mains.shift(); }
     this.tMain = m > Math.max(.26, this.pend + .24) ? Math.min(.2, this.tMain + dt) : Math.max(0, this.tMain - dt * 2); this.saisie = this.tMain > .06 && (this.pieds || this.profil < .5) ? 1 : 0; // de profil et pieds hors cadre, la main se confond avec la hanche
+  }
+  /** Tête près du haut de l'image : les mains levées en sortent, et la lecture replie les bras contre les épaules, coudes en l'air. Bras tendus à l'horizontale, les coudes restent écartés. */
+  mainsHorsCadre(lm, asp, ep, S) {
+    if (ep.y > S * 1.05) return false; const y = (a, b) => ((lm[a].y + lm[b].y) / 2 - ep.y) / S, large = (e, c) => Math.abs(lm[c].x - lm[e].x) * asp / S;
+    return y(13, 14) < .25 && y(15, 16) < .04 && large(11, 13) < .42 && large(12, 14) < .42;
   }
   calme(dt) { const k = Math.exp(-dt * 4); this.penche *= k; this.flex += (.3 - this.flex) * (1 - k); this.frein *= k; this.saisie = 0; this.tMain = 0; this.tBras = 0; this.hist.length = 0; }
 }
