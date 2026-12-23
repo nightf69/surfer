@@ -23,8 +23,8 @@ export class Glisse {
     if (s.air) {
       s.tAir += dt; s.vy -= G * dt; const v = Math.hypot(s.v, s.vl); s.v -= s.v * v * N.air[ram > .5 ? 1 : 0] * .5 * dt; s.vl *= Math.exp(-dt * .3);
       if (M.libre) { // en l'air, pencher fait tourner
-        const w = Math.abs(c.penche) > .22 && s.tAir > .10 ? c.penche * mel(5.2, 6.8, ram) : 0; s.wVrille = vers(s.wVrille, w, w ? 7 : 2.5, dt); // on finit le demi-tour entamé, pour poser la planche dans l'axe
-        const h = p.y - g.hauteur(p.x, p.z), reste = h > 0 ? (s.vy + Math.sqrt(s.vy * s.vy + 2 * G * h)) / G : 0; if (reste < .42) { const bon = Math.round(s.vrille / Math.PI) * Math.PI; s.wVrille = vers(s.wVrille, (bon - s.vrille) / Math.max(.06, reste), 14, dt); } s.vrille += s.wVrille * dt;
+        const w = Math.abs(c.penche) > .22 && s.tAir > .10 ? c.penche * mel(7.4, 9.4, ram) : 0; s.wVrille = vers(s.wVrille, w, w ? 7 : 2.5, dt); // on finit le demi-tour entamé, pour poser la planche dans l'axe
+        const h = p.y - g.hauteur(p.x, p.z), reste = h > 0 ? (s.vy + Math.sqrt(s.vy * s.vy + 2 * G * h)) / G : 0; if (reste < .42) { const bon = Math.sign(s.vrille) * Math.floor(Math.abs(s.vrille) / Math.PI + .66) * Math.PI; s.wVrille = vers(s.wVrille, (bon - s.vrille) / Math.max(.06, reste), 14, dt); } s.vrille += s.wVrille * dt;
       } else s.cap += c.penche * .28 * dt;
       if (c.saisie && s.tAir > .12) { s.saisie = vers(s.saisie, 1, 10, dt); s.tSaisie += dt; } else s.saisie = vers(s.saisie, 0, 8, dt);
     } else {

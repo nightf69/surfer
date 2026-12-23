@@ -30,7 +30,7 @@ export class Montagne {
       if (k < .52 || !n) { const L = 9.5 + r() * 3, h = 1.35 + r() * .95, l = 4.2 + r() * 2.4; s = { sorte: 'tremplin', d, u: u0, L, h, l, f: (D, x, u) => { const t = (D - d) / L, e = Math.abs(u - u0) / l; if (t < -.6 || t > 1.4 || e > 1.6) return 0; const c = 1 - doux(.55, 1.5, e); return c * h * (t < 0 ? 0 : t < 1 ? t * t * (1.55 - .55 * t) : Math.max(0, 1 - (t - 1) * 3.2)); } }; }
       else if (k < .80) { const h = 2 + r() * 2.2, l = 7 + r() * 5, L = 50; s = { sorte: 'barre', d, u: u0, L: 4, h, l, f: (D, x, u) => { const e = Math.abs(u - u0) / l; if (e > 1.5 || D < d - 14 || D > d + L) return 0; const c = 1 - doux(.8, 1.5, e); return c * (D < d ? h * .30 * doux(d - 14, d, D) : (h * .30) - h * 1.30 * doux(d, d + 1.8, D) + h * doux(d + 5, d + L, D)); } }; for (let q = 0; q < 8; q++) { const e = (q % 2 ? 1 : -1) * (.42 + r() * .62); this.rochers.push([c + u0 + e * l, -(d + .5 + r() * .9), .45 + r() * .95, r() * 6]); } }
       else { const M = Array.from({ length: 7 }, () => [d + r() * 34, u0 + (r() - .5) * 20, 1.5 + r() * 1.7, .5 + r() * .75]); s = { sorte: 'coussins', d, u: u0, L: 30, h: 1, l: 10, f: (D, x, u) => { let h = 0; for (const [a, b, R, y] of M) { const q = Math.hypot(D - a, u - b) / (R * 1.35); if (q < 1) h = Math.max(h, y * (1 - q * q) ** 1.4); } return h; } }; }
-      this.sauts.push(s); n++; d += 62 + r() * 88; }
+      this.sauts.push(s); n++; d += 50 + r() * 66; }
   }
   planter() {
     const { r, G, B } = this, L = this.arbres = [], g = new Map(), cle = (x, z) => Math.floor(x / 4) * 4099 + Math.floor(z / 4), libre = (x, z, e) => { const a = Math.floor(x / 4), b = Math.floor(z / 4); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const t of g.get((a + i) * 4099 + b + j) || []) if ((t[0] - x) ** 2 + (t[2] - z) ** 2 < e * e) return false; return true; };
@@ -49,11 +49,12 @@ export class Montagne {
   /** Direction conseillée : celle de la combe, ramenée doucement vers son milieu quand on en sort. */
   axe(x, z, v = 10) { const d = -z, u = x - this.axe2(d), w = this.la[borne(Math.round(z - this.G.z0), 0, this.G.nz - 1)], hors = Math.max(0, Math.abs(u) - w * .75), D = Math.max(14, v * 1.6); this._a.cap = this.cap(d + D * .5) - Math.sign(u) * Math.min(.75, hors * .022); this._a.u = u; this._a.w = w; return this._a; }
   _a = { cap: 0, u: 0, w: 0 };
+  /** Troncs et rochers. Un petit caillou racle la planche, un gros fait tomber. */
   obstacles(s) {
     if (s.chute) return; for (const t of this.proches(s.p.x, s.p.z)) { const dx = s.p.x - t[0], dz = s.p.z - t[2], D = Math.hypot(dx, dz), haut = s.p.y - t[1]; if (haut > t[3] * .8) continue; const R = .24 + t[3] * .016 + .30 + (haut > .5 ? t[3] * .02 : 0);
       if (D < R && !s.intouchable) { const fx = Math.sin(s.cap), fz = -Math.cos(s.cap), k = -(dx * fx + dz * fz) / Math.max(D, .01); if (s.v * k > 5.5) { s.p.x = t[0] + dx / D * R; s.p.z = t[2] + dz / D * R; s.v *= .25; s.tombe('sapin'); s.ev.push({ t: 'sapin', a: t }); return; } s.p.x = t[0] + dx / Math.max(D, .01) * R; s.p.z = t[2] + dz / Math.max(D, .01) * R; s.v *= .985; }
       else if (D < 2.3 && s.v > 9 && t.vu !== this.passage) { const f = -(dx * Math.sin(s.cap) - dz * Math.cos(s.cap)); if (f < 0) { t.vu = this.passage; s.ev.push({ t: 'frole', D, a: t, cote: Math.sign(-dx) }); } } }
-    for (const r of this.rochers) if (Math.abs(r[1] - s.p.z) < 2.5 && !s.intouchable) { const D = Math.hypot(s.p.x - r[0], s.p.z - r[1]); if (D < r[2] * .7 + .15 && s.p.y - this.G.hauteur(r[0], r[1]) < r[2] * .35) { if (s.v > 9) s.tombe('rocher'); else s.v *= .9; } }
+    for (const r of this.rochers) if (Math.abs(r[1] - s.p.z) < 2.5 && !s.intouchable) { const D = Math.hypot(s.p.x - r[0], s.p.z - r[1]); if (D < r[2] * .7 + .15 && s.p.y - this.G.hauteur(r[0], r[1]) < r[2] * .35) { if (s.v > 9 && r[2] > .85) s.tombe('rocher'); else { s.v *= .94; if (r.vu !== this.passage) { r.vu = this.passage; s.ev.push({ t: 'racle' }); } } } }
   }
   relever(s) { const d = -s.p.z, x = this.axe2(d); if (Math.abs(s.p.x - x) > this.la[Math.round(s.p.z - this.G.z0)] * .8) { let X = x; for (let k = 0; k < 9; k++) { let ok = true; for (const t of this.proches(X, s.p.z, 8)) if (Math.hypot(t[0] - X, t[2] - s.p.z) < 4) ok = false; if (ok) break; X = x + (k % 2 ? 1 : -1) * (k + 1) * 1.6; } s.p.x = X; s.ev.push({ t: 'replace' }); } s.p.y = s.sol = this.G.hauteur(s.p.x, s.p.z); s.cap = this.cap(d); }
   /** Les arbres dont le tronc est à moins de e mètres. */
