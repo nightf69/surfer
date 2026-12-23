@@ -54,9 +54,10 @@ export class Glisse {
   decolle(voulu) { const s = this; s.air = true; s.tAir = 0; s.hSaut = 0; s.vrille = 0; s.wVrille = 0; s.jeu = 0; s.tSaisie = 0; s.y0 = s.p.y; s.d0 = s.dist; s.ev.push({ t: 'envol', voulu, v: s.v }); if (voulu) s.p.y += .02; }
   atterrir(h, vS, c) {
     const s = this, tape = Math.max(0, vS - s.vy), long = s.dist - s.d0; s.p.y = h; s.air = false; const demi = Math.round(s.vrille / Math.PI), biais = Math.abs(s.vrille - demi * Math.PI); s.vyS = vS; s.appui = 1; s.vAssise += borne(tape * .55, 0, 5.5); const dur = tape * (1 - .32 * doux(.2, .8, s.flex)); s.choc = borne(tape / 9);
-    const M = s.monde; if (!s.intouchable && (dur > (M.dur || 11.5) || (s.tAir > .3 && biais > 1.05))) { s.tombe(biais > 1.05 ? 'travers' : 'dur'); return; } s.v *= 1 - borne((dur - 3) * .028, 0, .28) - (biais > .5 ? .18 : 0); if (demi % 2) s.switch = !s.switch; s.ev.push({ t: 'pose', air: s.tAir, haut: s.hSaut, long, tape, demi, biais, saisie: s.tSaisie }); s.vrille = 0; s.wVrille = 0; s.tSaisie = 0;
+    const M = s.monde; if (!s.intouchable && !s.distant && (dur > (M.dur || 11.5) || (s.tAir > .3 && biais > 1.05))) { s.tombe(biais > 1.05 ? 'travers' : 'dur'); return; } s.v *= 1 - borne((dur - 3) * .028, 0, .28) - (biais > .5 ? .18 : 0); if (demi % 2) s.switch = !s.switch; s.ev.push({ t: 'pose', air: s.tAir, haut: s.hSaut, long, tape, demi, biais, saisie: s.tSaisie }); s.vrille = 0; s.wVrille = 0; s.tSaisie = 0;
   }
-  tombe(cause) { const s = this; if (s.chute > 0 || s.intouchable) return; s.chute = 1e-6; s.tChute = 0; s.vChute = s.v; s.roule = 0; s.air = false; s.ev.push({ t: 'chute', cause, v: s.v }); s.vrille = 0; s.saisie = 0; }
+  /** distant : ce surfeur est joué sur un autre PC, qui décide seul de ses chutes. */
+  tombe(cause) { const s = this; if (s.chute > 0 || s.intouchable || s.distant) return; s.chute = 1e-6; s.tChute = 0; s.vChute = s.v; s.roule = 0; s.air = false; s.ev.push({ t: 'chute', cause, v: s.v }); s.vrille = 0; s.saisie = 0; }
   /** Une chute dure un peu plus de deux secondes, puis on se relève sur place. */
   tomber(dt) {
     const s = this, g = s.monde.G; s.tChute += dt; const T = 2.1; s.v = vers(s.v, 0, 2.6, dt); s.vl *= Math.exp(-dt * 3); s.chute = s.tChute < T ? borne(s.tChute * 6, 1e-6, 1) : borne(1 - (s.tChute - T) / .55); s.roule += (s.v * 1.1 + .3) * dt * (s.tChute < T ? 1 : 0); const sc = Math.sin(s.cap), cc = Math.cos(s.cap); s.p.x += sc * s.v * dt; s.p.z -= cc * s.v * dt; s.sol = s.p.y = g.hauteur(s.p.x, s.p.z); g.normale(s.p.x, s.p.z, s.n); s.nl.lerp(s.n, .2); s.vyS = 0; s.appui = 1;

@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#f4f8fb">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230d1b2a'/><path d='M0 9 32 27v5H0z' fill='%23f4f8fb'/><circle cx='17' cy='11' r='7' fill='%23ff6a13'/><path d='m6 9 22 12.4' stroke='%230d1b2a' stroke-width='3' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="vendor/three/three.module.js">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="vendor/three/three.module.js">
 </head>
 <body data-ecran="chargement">
 <canvas id="scene" aria-label="Le jeu en 3D"></canvas>
@@ -32,7 +32,7 @@
       <label><input type="radio" name="epreuve" value="jeux" checked><span>Les Jeux</span></label>
       <label><input type="radio" name="epreuve" value="chrono"><span>Contre la montre</span></label>
     </fieldset>
-    <fieldset class="choix" id="c-niveau"><legend>Difficulté</legend>
+    <div class="paire"><fieldset class="choix" id="c-niveau"><legend>Difficulté</legend>
       <label><input type="radio" name="niveau" value="facile"><span>Facile</span></label>
       <label><input type="radio" name="niveau" value="normal" checked><span>Normal</span></label>
       <label><input type="radio" name="niveau" value="difficile"><span>Difficile</span></label>
@@ -40,10 +40,11 @@
     <fieldset class="choix"><legend>Pied avant</legend>
       <label><input type="radio" name="pied" value="gauche" checked><span>Gauche</span></label>
       <label><input type="radio" name="pied" value="droit"><span>Droit</span></label>
-    </fieldset>
+    </fieldset></div>
     <div class="boutons">
       <button class="grand" id="b-pc">Jouer avec la caméra du PC</button>
       <button class="grand second" id="b-tel">Jouer avec le téléphone</button>
+      <button class="grand second" id="b-ligne">Courir à plusieurs, en ligne</button>
       <div class="rang"><button class="lien" id="b-clavier">Jouer au clavier</button><button class="lien" id="b-regles">Comment on joue</button></div>
     </div>
     <p class="note alarme" id="carte" hidden>Ton navigateur calcule la 3D sans la carte graphique, le jeu va ramer. Dans Chrome ou Edge : Paramètres, Système, active « accélération graphique », puis relance le navigateur.</p>
@@ -86,6 +87,36 @@
   </div>
 </section>
 
+<section id="salon" class="ecran">
+  <div class="versant" id="sl-entree">
+    <h2 class="gros">À plusieurs</h2>
+    <p>Un border cross en ligne, de deux à quatre joueurs, chacun devant son écran. Les adversaires du jeu prennent les places vides.</p>
+    <label class="champ">Ton nom<input id="sl-nom" maxlength="14" autocomplete="nickname" spellcheck="false"></label>
+    <fieldset class="choix"><legend>Pied avant</legend>
+      <label><input type="radio" name="sl-pied" value="gauche"><span>Gauche</span></label>
+      <label><input type="radio" name="sl-pied" value="droit"><span>Droit</span></label>
+    </fieldset>
+    <button class="grand" id="sl-creer">Créer une partie</button>
+    <div class="ou"><label class="champ">Code reçu<input id="sl-saisie" class="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="second" id="sl-joindre">Rejoindre</button></div>
+    <p id="sl-souci" class="etat" role="status"></p>
+    <button class="lien" data-accueil>Retour à l'accueil</button>
+    <p class="note">Ton nom et les mouvements de ton surfeur partent chez les autres joueurs. L'image de ta caméra reste chez toi.</p>
+  </div>
+  <div class="versant" id="sl-partie" hidden>
+    <div><p class="etape">Code de la partie</p><h2 id="sl-code"></h2><button class="lien" id="sl-lien">Copier le lien à envoyer</button></div>
+    <ol id="sl-liste" class="ordre"></ol>
+    <fieldset class="choix" id="sl-niveaux"><legend>Difficulté</legend>
+      <label><input type="radio" name="sl-niveau" value="facile"><span>Facile</span></label>
+      <label><input type="radio" name="sl-niveau" value="normal"><span>Normal</span></label>
+      <label><input type="radio" name="sl-niveau" value="difficile"><span>Difficile</span></label>
+    </fieldset>
+    <p id="sl-etat" role="status"></p>
+    <div class="boutons" id="sl-commandes"><button class="grand" id="sl-pc">Jouer avec la caméra du PC</button><button class="second" id="sl-tel">Jouer avec le téléphone</button></div>
+    <button class="grand" id="sl-lancer" hidden>Lancer la course</button>
+    <div class="rang"><button class="lien" id="sl-clavier">Jouer au clavier</button><button class="lien" id="sl-changer" hidden>Changer de commandes</button><button class="lien" data-accueil>Quitter la partie</button></div>
+  </div>
+</section>
+
 <section id="calibrage" class="ecran">
   <div class="cal-texte"><p id="cal-etape" class="etape"></p><h2 id="cal-titre" aria-live="polite">Place-toi devant la caméra</h2><p id="cal-aide"></p><div class="barre"><i id="cal-barre"></i></div><div id="cal-pas" class="pastilles"></div>
     <div class="boutons rang"><button class="second" id="cal-passer" hidden>Partir tout de suite</button><button class="lien" id="cal-camera" hidden>Changer de caméra</button><button class="lien" data-retour>Retour</button></div></div>
@@ -94,6 +125,7 @@
 
 <section id="hud" class="ecran" aria-hidden="true">
   <div id="h-haut"><div id="h-rang" class="dossard" hidden><b id="r-n">1</b><small id="r-sur">sur 4</small></div><div class="plaque"><b id="h-gros">0</b><small id="h-petit"></small></div><div id="h-serie" class="plaque orange"><b id="s-n">×1</b></div></div>
+  <div id="h-noms"></div>
   <div id="h-tour"></div>
   <div id="h-trace"><svg viewBox="0 0 60 400" preserveAspectRatio="none"><path d="M14 6 46 394"/></svg><i class="jalon" id="t-moi"><b id="t-n">9</b></i></div>
   <div id="h-vite" class="plaque"><b id="v-n">0</b><small>km/h</small></div>
@@ -108,9 +140,9 @@
 
 <section id="pause" class="ecran voile">
   <div class="panneau">
-    <h2>Pause</h2>
+    <h2 id="p-titre">Pause</h2>
     <div class="boutons"><button class="grand" id="b-reprendre">Reprendre</button><button class="grand second" id="b-recommencer">Recommencer la descente</button>
-      <div class="rang"><button class="lien" id="b-son">Couper le son</button><button class="lien" id="b-musique">Couper la musique</button><button class="lien" data-accueil>Retour à l'accueil</button></div></div>
+      <div class="rang"><button class="lien" id="b-son">Couper le son</button><button class="lien" id="b-musique">Couper la musique</button><button class="lien" id="p-accueil" data-accueil>Retour à l'accueil</button></div></div>
     <fieldset class="choix"><legend>Image</legend>
       <label><input type="radio" name="image" value="auto"><span>Automatique</span></label>
       <label><input type="radio" name="image" value="legere"><span>Légère</span></label>
@@ -127,7 +159,7 @@
     <p class="etape" id="f-quand"></p>
     <h2 class="gros" id="f-titre"></h2>
     <p id="f-texte"></p>
-    <ol id="f-ordre" hidden></ol>
+    <ol id="f-ordre" class="ordre" hidden></ol>
     <div id="f-stats"></div>
     <div class="boutons"><button class="grand" id="b-suite">Repartir</button><button class="grand second" id="b-autre" hidden>Changer de montagne</button><div class="rang"><button class="lien" data-accueil>Retour à l'accueil</button></div></div>
     <p class="note" id="f-bras"></p>
@@ -136,7 +168,7 @@
 
 <section id="erreur" class="ecran voile">
   <div class="panneau"><h2 id="e-titre"></h2><p id="e-texte"></p>
-    <div class="boutons"><button class="grand" id="e-encore">Réessayer</button><div class="rang"><button class="lien" data-accueil>Retour à l'accueil</button></div></div></div>
+    <div class="boutons"><button class="grand" id="e-encore">Réessayer</button><div class="rang"><button class="lien" id="e-accueil" data-accueil>Retour à l'accueil</button></div></div></div>
 </section>
 
 <nav id="coins" aria-label="Commandes">

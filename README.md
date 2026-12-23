@@ -2,7 +2,7 @@
 
 Un jeu de snowboard en 3D, dans le navigateur. Une caméra te filme et le surfeur suit ton corps : tu te penches, il tourne ; tu plies les genoux, il file ; tu te détends d'un coup, il saute. « Dré dans l'pentu », en Savoie, veut dire tout droit dans la pente.
 
-Deux descentes. En poudreuse, tu passes où tu veux entre les sapins, sur 3 450 mètres. En border cross, tu cours à quatre sur une piste de 1 050 mètres, avec des bosses, des virages relevés, des balises et du public à l'arrivée.
+Deux descentes. En poudreuse, tu passes où tu veux entre les sapins, sur 3 450 mètres. En border cross, tu cours à quatre sur une piste de 1 050 mètres, avec des bosses, des virages relevés, des balises et du public à l'arrivée. Le border cross se court aussi en ligne, de deux à quatre joueurs.
 
 ## Jouer
 
@@ -35,6 +35,21 @@ L'épreuve compte trois manches : quart de finale, demi-finale, finale. Les deux
 
 Le contre-la-montre se court seul, avec deux temps intermédiaires comparés à ton record.
 
+## À plusieurs, en ligne
+
+Chacun joue devant son écran, avec sa caméra, son téléphone ou son clavier.
+
+1. Sur l'accueil, choisis « Courir à plusieurs, en ligne », écris ton nom et crée une partie.
+2. Donne le code de cinq caractères aux autres, ou envoie-leur le lien du salon.
+3. Chacun choisit ses commandes. Avec une caméra, l'échauffement se fait à ce moment-là.
+4. Le créateur lance la course d'un clic. Quand tout le monde est prêt, il peut aussi lever les deux bras, sans revenir au clavier.
+
+Les adversaires du jeu prennent les places vides et se règlent sur le milieu du groupe des joueurs. La difficulté choisie par le créateur vaut pour tous. Après l'arrivée, le salon garde le compte des victoires.
+
+Échap ouvre le menu et la course continue : personne ne peut arrêter les autres. Si un joueur s'en va, son surfeur disparaît. Si le créateur s'en va, la partie s'arrête.
+
+Quelqu'un peut arriver pendant une course, il prend le départ de la suivante.
+
 ## Au clavier
 
 Flèches gauche et droite pour se pencher, flèche haut pour se tasser, flèche bas pour freiner. Garde Espace enfoncé puis relâche pour sauter ou prendre le départ. X attrape la planche en l'air. Échap met en pause, M coupe le son.
@@ -42,6 +57,8 @@ Flèches gauche et droite pour se pencher, flèche haut pour se tasser, flèche 
 ## Ce que voit la caméra
 
 L'image reste dans l'appareil qui filme. Avec le téléphone, seules les positions de dix-sept points du corps partent vers le PC, en liaison directe. Le service public de PeerJS met les deux appareils en relation au départ. S'il ne répond pas, il reste la caméra du PC.
+
+En ligne, ton nom et les mouvements de ton surfeur partent chez les autres joueurs, jamais l'image. La liaison est directe, et les autres peuvent donc connaître ton adresse internet. Si un réseau refuse la liaison directe, elle passe, chiffrée, par un relais public de PeerJS.
 
 ## Ce qui a été essayé, et ce qui ne l'a pas été
 
@@ -52,6 +69,8 @@ Vu de la tête aux pieds, le personnage est lu du bon côté sur toutes les imag
 La difficulté a été réglée avec des joueurs simulés, plus ou moins lents et imprécis, à raison de 108 courses par difficulté. En facile, le débutant (82 secondes de course) gagne près d'une finale sur deux. En normal, le joueur moyen (72 secondes) passe toujours le quart, gagne sa place en finale trois fois sur quatre et y finit deuxième ou troisième. En difficile, le bon joueur (64 secondes) n'a gagné aucune finale sur douze. Une descente en poudreuse dure entre 3 min 20 et 4 min avec ces mêmes joueurs.
 
 La liaison avec le téléphone a été testée entre deux fenêtres du même ordinateur, sans vrai téléphone. Le jeu n'a pas été mesuré sur une vraie carte graphique.
+
+Le jeu en ligne a été essayé avec des navigateurs sur la même machine : des courses à deux et à quatre, puis des départs en pleine course, un onglet caché, une partie pleine et des paquets falsifiés. Avec 90 millièmes de seconde de retard et 5 % de paquets perdus, la moitié du temps, un adversaire est affiché à moins de 5 centimètres de sa vraie place dans le sens de la pente et à moins de 25 sur le côté. À quatre, avec un PC qui n'affiche que 7 images par seconde, il peut sauter de plusieurs mètres. Aucune partie n'a été jouée entre deux vraies maisons, et les relais de PeerJS n'ont pas été essayés.
 
 ## Si le jeu rame
 
@@ -64,6 +83,8 @@ Si l'accueil prévient que la 3D est calculée sans la carte graphique, active l
 `?qualite=haute`, `moyenne`, `basse` ou `legere` fixe la qualité d'image.
 
 `?piste=course&niveau=difficile&pied=droit` prépare l'accueil. Les autres valeurs sont `poudreuse`, `facile`, `normal` et `gauche`.
+
+`?partie=KX4P9` ouvre l'écran en ligne avec ce code. C'est le lien que copie le salon.
 
 `?lecture=CPU-lite` force la lecture du corps sur le processeur, utile si la carte graphique pose problème. Autres valeurs : `GPU-full`, `GPU-lite`, `CPU-full`.
 
@@ -82,6 +103,8 @@ Puis ouvre http://localhost:8000. La caméra du téléphone exige une adresse en
 `js/main.js` tient les écrans, les entrées et la boucle. `glisse.js` contient la physique de la planche, `course.js` les règles et les adversaires. `montagne.js` et `sapins.js` font la descente libre, `stade.js` la piste de border cross, `terrain.js` le relief et la neige, `poudre.js` les gerbes et la trace. `surfeur.js` dessine et anime le personnage, `vue.js` place la caméra, `rendu.js` fait l'image, `son.js` les bruits et la musique. `reglage.js` choisit la qualité d'image.
 
 `pose.js` ouvre la webcam, `corps.js` transforme les points du corps en commandes, `echauffement.js` enchaîne les gestes du début, `lien.js` relie le téléphone.
+
+`partie.js` tient le salon et la liaison entre joueurs : tous sont reliés au créateur, qui fait passer. `ligne.js` fait la course en ligne. Chaque PC calcule son propre surfeur, celui du créateur calcule aussi les adversaires du jeu, et chacun envoie l'état des siens vingt fois par seconde. À la réception, la même physique prolonge cet état jusqu'à l'instant présent. Les temps d'arrivée sont mesurés chez celui qui court.
 
 `outils/` ne sert pas au jeu. On y trouve le montage des sons, le banc d'essai des gestes (`outils/gestes/`, qui a besoin du dépôt f1 à côté de celui-ci) et `outils/version_clavier.py`, qui prépare une copie sans caméra pour les pages qui interdisent la webcam.
 
